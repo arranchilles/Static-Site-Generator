@@ -1,7 +1,7 @@
 import os
 from functions import extract_title, markdown_to_html_node
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
 
     print(f"Generating page from {from_path} to {dest_path} using {template_path}.")
 
@@ -28,6 +28,8 @@ def generate_page(from_path, template_path, dest_path):
     template =  template.replace("{{ Title }}", title_text)
 
     template = template.replace("{{ Content }}", page_html)
+    template = template.replace(f"href=\"/", f"href=\"{basepath}")
+    template = template.replace(f"src=\"/", f"src=\"{basepath}")
     
     directories = dest_path.split("/")[0:-1]
     
@@ -45,7 +47,7 @@ def generate_page(from_path, template_path, dest_path):
 
 
 
-def generate_page_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_page_recursive(dir_path_content, template_path, dest_dir_path, basepath):
 
     if not os.path.isdir(dir_path_content):
 
@@ -63,8 +65,8 @@ def generate_page_recursive(dir_path_content, template_path, dest_dir_path):
 
         if os.path.isfile(source_node_path): 
             node_dest_path = node_dest_path.rstrip("md") + "html"
-            generate_page(source_node_path, template_path, node_dest_path)
+            generate_page(source_node_path, template_path, node_dest_path, basepath)
             
         else:
             os.mkdir(node_dest_path)
-            generate_page_recursive(source_node_path, template_path, node_dest_path)
+            generate_page_recursive(source_node_path, template_path, node_dest_path, basepath)
